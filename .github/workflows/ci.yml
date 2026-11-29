@@ -134,8 +134,8 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Exportar requirements (no toca uv.lock)
-        run: >
-          uv export --locked --no-emit-project --directory services/core
-          -o requirements-audit.txt
+        # cd en vez de --directory: combinado con -o, --directory resuelve mal la ruta
+        # de salida (queda relativa a services/core, no al cwd del paso).
+        run: cd services/core && uv export --locked --no-emit-project -o ../../requirements-audit.txt
       - name: pip-audit
         run: uvx "pip-audit@2.10.1" --disable-pip --no-deps -r requirements-audit.txt
