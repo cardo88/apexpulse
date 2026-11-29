@@ -12,6 +12,7 @@ Formato corto: contexto, decisión, alternativas descartadas y consecuencias. Pa
 | [0006](0006-contexto-para-agentes.md) | El contexto para agentes se acota con AGENTS.md, skills y controles en CI | Aceptado | 2026-11-09 |
 | [0007](0007-licencia-mit-y-postura-legal.md) | Licencia MIT y postura legal de proyecto no oficial | Aceptado | 2026-11-09 |
 | [0008](0008-capa-privada-en-repo-anidado.md) | La información privada vive en un repo anidado en .private/ | Aceptado | 2026-11-12 |
+| [0011](0011-devsecops-en-ci.md) | La cadena de entrega se endurece con controles en CI, no con proceso humano | Aceptado | 2026-11-29 |
 
 Números reservados:
 

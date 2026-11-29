@@ -57,6 +57,7 @@ Adaptadores por fuente, modelo canónico v1, reloj de replay, motor de lecturas,
 | 0006 | AGENTS.md, digest, estado, mapa generado, skills y check-docs en CI |
 | 0007 | Licencia MIT; solo datos derivados; sin F1 TV; sin marcas oficiales en la UI |
 | 0008 | Capa privada en .private/: repo anidado, ignorado por el público y verificado por make check-private |
+| 0011 | DevSecOps en CI: Dependabot, CodeQL, Scorecard, actionlint/zizmor, gitleaks y reglas S de ruff; sin CODEOWNERS ni revisión humana obligatoria |
 
 Pendientes: 0009 ingesta residencial (H7) y 0010 nube objetivo (H6).
 
