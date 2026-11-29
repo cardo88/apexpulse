@@ -10,8 +10,12 @@ Requisitos, comandos y verificaciones para trabajar en ApexPulse desde la compu:
 | make | GNU Make 3.81 o superior | Puerta de entrada a todos los comandos |
 | uv | 0.5 o superior | Entorno y dependencias de `services/core`; descarga Python 3.13 si falta |
 | python3 | 3.11 o superior | Scripts de verificación de `scripts/` (solo biblioteca estándar) |
+| gitleaks | 8.19 o superior | `make check-secrets` y el hook pre-commit (opcional: si falta, se saltea) |
 
-En macOS: `brew install uv`. En Linux: ver la documentación de uv.
+En macOS: `brew install uv`. En Linux: ver la documentación de uv. gitleaks no
+tiene fórmula oficial de Homebrew: instalar el binario de la [página de
+releases](https://github.com/gitleaks/gitleaks/releases), verificando el
+checksum contra el `checksums.txt` de la misma versión.
 
 ## Primer arranque
 
@@ -135,6 +139,11 @@ make golden-update SESSION=2026-monaco-r         # una sola sesión
 | `make check-docs` | Documentación al día con el cambio | Ver la tabla siguiente |
 | `make check-skills` | Formato de `.claude/skills/*/SKILL.md` y tabla de skills de `AGENTS.md` | Falta `name` o `description`, el nombre no coincide con la carpeta, o la tabla no refleja los skills existentes |
 | `make check-private` | Capa privada fuera del repo público (ADR 0008) | `.private/` o `CLAUDE.local.md` están en el índice |
+| `make check-secrets` | gitleaks sobre lo que queda en stage (ADR 0011) | Hay un secreto; se saltea con aviso si gitleaks no está instalado |
+| `make check-workflows` | actionlint y zizmor sobre `.github/workflows/` (requiere red; obligatorio solo en CI) | Un workflow no es válido o tiene un hallazgo de seguridad sin justificar en `.github/zizmor.yml` |
+| `make audit` | pip-audit sobre las dependencias de `services/core` (requiere red; informativo, obligatorio solo en CI) | Hay una CVE conocida en una dependencia o en el grupo dev |
+
+Detalle de cada control de seguridad en [seguridad.md](seguridad.md).
 
 Reglas de `make check-docs`. El cambio se calcula contra el merge-base con `origin/main` (o `main`), más los archivos modificados y nuevos sin commitear.
 
@@ -145,6 +154,7 @@ Reglas de `make check-docs`. El cambio se calcula contra el merge-base con `orig
 | Enlaces relativos en Markdown | `docs/README.md:12: enlace roto a lecturas.md` |
 | Límites de líneas: `AGENTS.md` 120, `docs/ai/contexto.md` 200 | `AGENTS.md tiene 131 líneas; el límite es 120.` |
 | Mapa de código generado | `docs/ai/mapa-codigo.md está desactualizado. Correr: make mapa` |
+| Cambió `.github/workflows/`: actualizar docs/seguridad.md o docs/setup-local.md | `Cambió .github/workflows/ci.yml: actualizar docs/seguridad.md o docs/setup-local.md.` |
 
 Si el cambio no afecta documentación, se declara en el mensaje de un commit o en el cuerpo del PR con un motivo real, y check-docs omite las dos primeras reglas:
 
@@ -152,7 +162,7 @@ Si el cambio no afecta documentación, se declara en el mensaje de un commit o e
 Docs: sin impacto, refactor interno de store/ sin cambios de interfaz
 ```
 
-Variables: `WARN=1` informa los problemas y sale con 0; `BASE_REF=<ref>` cambia la base de comparación; `PR_BODY` recibe el cuerpo del PR en CI.
+Variables: `WARN=1` informa los problemas y sale con 0; `BASE_REF=<ref>` cambia la base de comparación; `PR_BODY` recibe el cuerpo del PR en CI; `PR_ACTOR` (o `GITHUB_HEAD_REF` con una rama `dependabot/...`) omite la regla del CHANGELOG y la matriz para los PR de Dependabot, que no puede escribir documentación.
 
 ## Hooks
 
@@ -163,10 +173,16 @@ Variables: `WARN=1` informa los problemas y sale con 0; `BASE_REF=<ref>` cambia 
 
 ## CI
 
-`.github/workflows/ci.yml` corre en cada PR (también al editar su descripción) y en cada push a `main`:
+`.github/workflows/ci.yml` corre en cada PR (también al editar su descripción), en cada push a `main` y, para `pip-audit`, además por cron semanal:
 
 - Job `python`: `uv sync --locked`, `make lint`, `make typecheck` y `make test`.
 - Job `docs`: `make check-private`, `make check-skills` y `make check-docs` con `BASE_REF` igual a la rama base del PR, o al commit anterior en un push.
+- Job `actionlint`: sintaxis y semántica de los workflows.
+- Job `zizmor`: seguridad de los workflows (permisos, inyección, pinning).
+- Job `gitleaks`: secretos en el historial de la rama.
+- Job `pip-audit`: CVE conocidas en las dependencias de `services/core`; informativo (`continue-on-error: true`).
+
+`.github/workflows/codeql.yml` (CodeQL, pull_request, push a main y cron semanal) y `.github/workflows/scorecard.yml` (postura OpenSSF, push a main, cron semanal y `workflow_dispatch`) corren aparte. Detalle de qué bloquea el merge y de las limitaciones aceptadas en [seguridad.md](seguridad.md).
 
 CI no descarga datos de ninguna fuente: los tests usan solo fixtures versionados en `fixtures/sessions/` y `services/core/tests/conftest.py` bloquea los sockets durante los tests.
 
@@ -197,3 +213,4 @@ Con eso quedan `data/raw` y `data/canonical` y `make replay SESSION=2026-sao-pau
 | `make test` falla en `test_golden.py` con "la salida cambió" | Cambió un texto, un umbral, el normalizador o un fixture | Entender la diferencia; si es intencional, `make golden-update`, revisar el diff y justificarlo en el commit |
 | `test_golden.py` falla con "falta el golden" | Sesión nueva sin su archivo en `tests/golden/` | `make golden-update SESSION=<id>` y revisar el archivo nuevo |
 | check-docs marca archivos que no tocaste | La rama local `main` está atrasada | `git fetch origin` para actualizar `origin/main` |
+| `check-secrets: gitleaks no está instalado, se saltea` | gitleaks no está en el PATH | Instalarlo (ver Requisitos) si se quiere el escaneo local; CI lo corre igual |

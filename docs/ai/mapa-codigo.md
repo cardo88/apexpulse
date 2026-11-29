@@ -84,6 +84,9 @@ Generado por `make mapa` (scripts/mapa.py) a partir de los docstrings de módulo
 | `make check-docs` | Docs, CHANGELOG y mapa al día con el cambio (WARN=1 solo avisa) |
 | `make check-skills` | Formato de los skills y tabla de skills de AGENTS.md |
 | `make check-private` | Falla si algo de la capa privada quedó versionado |
+| `make check-secrets` | gitleaks sobre lo que queda en stage (sin red; si no está instalado, avisa y sale en 0) |
+| `make audit` | pip-audit sobre las dependencias de services/core (requiere red; informativo, obligatorio solo en CI) |
+| `make check-workflows` | actionlint y zizmor sobre .github/workflows (requiere red; obligatorio solo en CI) |
 | `make mapa` | Regenera docs/ai/mapa-codigo.md |
 | `make fetch` | Descarga y cachea una sesión de OpenF1 (SESSION=<id>; FORCE=1 ignora la caché) |
 | `make normalize` | Genera los eventos canónicos v1 en data/canonical (SESSION=<id>; requiere make fetch) |

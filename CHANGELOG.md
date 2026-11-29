@@ -6,6 +6,22 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Security
+- Cadena de entrega endurecida en CI (ADR 0011): Dependabot (uv y github-actions, con cooldown
+  y agrupamiento de minor+patch de uv), CodeQL (advanced setup sobre Python), OpenSSF Scorecard
+  (informativo, con badge en README.md), `actionlint` y `zizmor` sobre los propios workflows, y
+  `gitleaks` (binario standalone, local y en CI) para secretos. Detalle, qué bloquea el merge y
+  las limitaciones aceptadas en docs/seguridad.md.
+- `pip-audit` sobre las dependencias de `services/core` (informativo, con cron semanal).
+- Reglas `S` (flake8-bandit) de ruff en `services/core`; tres `assert` sobre invariantes de
+  `calibracion.py`, `readings/cheap_stop.py` y `readings/undercut.py` quedan con `S101`
+  ignorado a la espera de una decisión del autor (ver docs/seguridad.md).
+- `.claude/settings.json`: `permissions.deny` sobre `.private/infra-nodo/**`, `.env`/`.env.*` y
+  `git push --force`/`-f` en esta sesión de Claude Code.
+- SECURITY.md: reporte de vulnerabilidades por private vulnerability reporting de GitHub.
+- Ajustes de plataforma aplicados y verificados: Dependabot alerts, actualizaciones de
+  seguridad automáticas y private vulnerability reporting (detalle en docs/seguridad.md).
+
 ### Changed
 - Roadmap: H1 figura como cerrado con la etiqueta v0.1.0 ya cortada.
 - `cheap_stop`: `VSC_ENDING` ya no cuenta como neutralización (`SC_ENDING` sí sigue contando);
