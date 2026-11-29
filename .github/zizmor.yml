@@ -1,0 +1,9 @@
+# Excepciones de zizmor, con motivo (ADR 0011, docs/seguridad.md).
+rules:
+  dependabot-cooldown:
+    ignore:
+      # default-days de uv (5) y de github-actions (3) son una decisión explícita,
+      # no un olvido: cooldown corto a propósito para no demorar parches de
+      # seguridad en un repo de un solo mantenedor. zizmor pide 7 días como piso.
+      - dependabot.yml:11
+      - dependabot.yml:30

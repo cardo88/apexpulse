@@ -31,6 +31,7 @@ Todo se ejecuta por make. La columna "Desde" indica cuándo existe cada target.
 | make check                         | Todas las verificaciones (las de CI)           | Disponible |
 | make lint / typecheck / test       | ruff, mypy estricto y pytest                   | Disponible |
 | make check-docs / check-skills     | Docs y skills al día con el cambio             | Disponible |
+| make check-workflows                | actionlint y zizmor sobre .github/workflows (obligatorio en CI) | Disponible |
 | make check-private                 | Falla si algo privado quedó versionado         | Disponible |
 | make mapa                          | Regenera docs/ai/mapa-codigo.md                | Disponible |
 | make escanear YEAR=<año>           | Escaneo liviano de las carreras de OpenF1 de un año | Disponible |

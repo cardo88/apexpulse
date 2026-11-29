@@ -6,7 +6,7 @@ UV_RUN := uv run --locked --directory $(CORE)
 PYTHON ?= python3
 DATA_DIR ?= $(CURDIR)/data
 
-.PHONY: help setup check lint typecheck test check-docs check-skills check-private mapa fetch normalize replay fixture golden-update escanear calibrar
+.PHONY: help setup check lint typecheck test check-docs check-skills check-private check-workflows check-secrets audit mapa fetch normalize replay fixture golden-update escanear calibrar
 
 help: ## Lista los targets disponibles
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 16
@@ -36,6 +36,11 @@ check-skills: ## Formato de los skills y tabla de skills de AGENTS.md
 
 check-private: ## Falla si algo de la capa privada quedó versionado
 	@scripts/check_private.sh
+
+check-workflows: ## actionlint y zizmor sobre .github/workflows (requiere red; obligatorio solo en CI)
+	@command -v actionlint >/dev/null 2>&1 || { echo "actionlint no está instalado; ver docs/setup-local.md" >&2; exit 1; }
+	actionlint -color
+	GH_TOKEN=$${GH_TOKEN:-$$(gh auth token 2>/dev/null)} uvx "zizmor@1.32.0" .
 
 mapa: ## Regenera docs/ai/mapa-codigo.md
 	@$(PYTHON) scripts/mapa.py
