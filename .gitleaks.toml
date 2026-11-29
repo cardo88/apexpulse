@@ -1,0 +1,15 @@
+# Excepciones de gitleaks, acotadas por ruta y justificadas (ADR 0011).
+# Detalle de cada una en docs/seguridad.md.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Tabla de campos conocidos de OpenF1 (meeting_key y columnas vecinas), no un secreto"
+condition = "AND"
+regexTarget = "match"
+paths = [
+  '''docs/fuentes-de-datos\.md''',
+]
+regexes = [
+  '''meeting_key''',
+]

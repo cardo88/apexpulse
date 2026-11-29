@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Hook pre-commit: impide commitear archivos de la capa privada (ADR 0008).
+# Hook pre-commit: impide commitear archivos de la capa privada (ADR 0008)
+# y secretos en lo que queda en stage (ADR 0011, check-secrets).
 # Se activa con make setup (git config core.hooksPath .githooks).
 set -euo pipefail
-exec make -s check-private
+exec make -s check-private check-secrets

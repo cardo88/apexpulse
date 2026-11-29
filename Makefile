@@ -16,7 +16,7 @@ setup: ## Instala dependencias de Python con uv y activa los hooks de git
 	git config core.hooksPath .githooks
 	@echo "setup: OK"
 
-check: lint typecheck test check-docs check-skills check-private ## Todas las verificaciones
+check: lint typecheck test check-docs check-skills check-private check-secrets ## Todas las verificaciones
 
 lint: ## ruff: reglas de estilo y formato
 	$(UV_RUN) ruff check . ../../scripts
@@ -36,6 +36,13 @@ check-skills: ## Formato de los skills y tabla de skills de AGENTS.md
 
 check-private: ## Falla si algo de la capa privada quedó versionado
 	@scripts/check_private.sh
+
+check-secrets: ## gitleaks sobre lo que queda en stage (sin red; si no está instalado, avisa y sale en 0)
+	@if command -v gitleaks >/dev/null 2>&1; then \
+		gitleaks git --pre-commit --redact --staged; \
+	else \
+		echo "check-secrets: gitleaks no está instalado, se saltea (ver docs/setup-local.md)" >&2; \
+	fi
 
 check-workflows: ## actionlint y zizmor sobre .github/workflows (requiere red; obligatorio solo en CI)
 	@command -v actionlint >/dev/null 2>&1 || { echo "actionlint no está instalado; ver docs/setup-local.md" >&2; exit 1; }
