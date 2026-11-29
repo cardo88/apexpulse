@@ -66,8 +66,15 @@ MATRIZ = (
 
 
 def _git(*args: str) -> str:
-    resultado = subprocess.run(
-        ["git", *args], cwd=RAIZ, capture_output=True, text=True, check=False
+    # "git" se resuelve por PATH a propósito (S607) y los argumentos son literales
+    # de este archivo, no entrada externa (S603): no hay entrada de usuario que
+    # inyectar en args de git.
+    resultado = subprocess.run(  # noqa: S603
+        ["git", *args],  # noqa: S607
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if resultado.returncode != 0:
         raise RuntimeError(resultado.stderr.strip() or f"git {' '.join(args)} falló")
