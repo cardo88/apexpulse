@@ -31,7 +31,17 @@ src = ["src", "tests", "../../scripts"]
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "D100", "D104"]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "D100", "D104", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# assert en tests no es un riesgo (S101); ahí es la forma normal de verificar.
+"tests/*" = ["S101"]
+# assert sobre invariantes ya garantizadas por el código de más arriba (no son
+# validación de datos externos). Tratamiento pendiente de decisión del autor:
+# ver docs/seguridad.md.
+"src/apexpulse/calibracion.py" = ["S101"]
+"src/apexpulse/readings/cheap_stop.py" = ["S101"]
+"src/apexpulse/readings/undercut.py" = ["S101"]
 
 [tool.mypy]
 strict = true

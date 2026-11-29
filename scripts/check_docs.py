@@ -6,6 +6,8 @@ Variables de entorno:
 - BASE_REF: referencia contra la que se calcula el cambio. Por defecto origin/main o main.
 - PR_BODY: cuerpo del PR; si declara "Docs: sin impacto, <motivo>" se omite la regla del
   CHANGELOG y la matriz.
+- PR_ACTOR o GITHUB_HEAD_REF: si el autor es dependabot[bot] o la rama empieza con
+  "dependabot/", se omiten la regla del CHANGELOG y la matriz (no puede escribir docs).
 """
 
 from __future__ import annotations
@@ -62,12 +64,24 @@ MATRIZ = (
     ),
     Regla(re.compile(r"^infra/"), ("docs/arquitectura.md", "docs/runbook.md")),
     Regla(RE_ADR, ("docs/adr/README.md", "docs/ai/contexto.md"), todos=True),
+    Regla(re.compile(r"^\.github/workflows/"), ("docs/seguridad.md", "docs/setup-local.md")),
 )
+
+# Autor de los PR de Dependabot y prefijo de sus ramas: no pueden escribir
+# docs/seguridad.md ni CHANGELOG.md, así que quedan afuera de esas reglas.
+RE_RAMA_DEPENDABOT = re.compile(r"^dependabot/")
 
 
 def _git(*args: str) -> str:
-    resultado = subprocess.run(
-        ["git", *args], cwd=RAIZ, capture_output=True, text=True, check=False
+    # "git" se resuelve por PATH a propósito (S607) y los argumentos son literales
+    # de este archivo, no entrada externa (S603): no hay entrada de usuario que
+    # inyectar en args de git.
+    resultado = subprocess.run(  # noqa: S603
+        ["git", *args],  # noqa: S607
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if resultado.returncode != 0:
         raise RuntimeError(resultado.stderr.strip() or f"git {' '.join(args)} falló")
@@ -101,6 +115,12 @@ def _declara_sin_impacto(base: str | None) -> bool:
     if base:
         return bool(RE_SIN_IMPACTO.search(_git("log", "--format=%B", f"{base}..HEAD")))
     return False
+
+
+def _es_pr_de_dependabot() -> bool:
+    if os.environ.get("PR_ACTOR", "") == "dependabot[bot]":
+        return True
+    return bool(RE_RAMA_DEPENDABOT.match(os.environ.get("GITHUB_HEAD_REF", "")))
 
 
 def revisar_limites() -> list[str]:
@@ -144,7 +164,7 @@ def revisar_mapa() -> list[str]:
 
 
 def revisar_cambio(base: str | None, cambiados: set[str]) -> list[str]:
-    if not cambiados or _declara_sin_impacto(base):
+    if not cambiados or _declara_sin_impacto(base) or _es_pr_de_dependabot():
         return []
     problemas = []
     if "CHANGELOG.md" not in cambiados and any(

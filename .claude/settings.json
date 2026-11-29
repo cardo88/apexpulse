@@ -11,5 +11,19 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.private/infra-nodo/**)",
+      "Edit(./.private/infra-nodo/**)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Bash(git push -f*)",
+      "Bash(git push --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * --force*)"
+    ]
   }
 }

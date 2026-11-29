@@ -6,7 +6,7 @@ UV_RUN := uv run --locked --directory $(CORE)
 PYTHON ?= python3
 DATA_DIR ?= $(CURDIR)/data
 
-.PHONY: help setup check lint typecheck test check-docs check-skills check-private mapa fetch normalize replay fixture golden-update escanear calibrar
+.PHONY: help setup check lint typecheck test check-docs check-skills check-private check-workflows check-secrets audit mapa fetch normalize replay fixture golden-update escanear calibrar
 
 help: ## Lista los targets disponibles
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 16
@@ -16,7 +16,7 @@ setup: ## Instala dependencias de Python con uv y activa los hooks de git
 	git config core.hooksPath .githooks
 	@echo "setup: OK"
 
-check: lint typecheck test check-docs check-skills check-private ## Todas las verificaciones
+check: lint typecheck test check-docs check-skills check-private check-secrets ## Todas las verificaciones
 
 lint: ## ruff: reglas de estilo y formato
 	$(UV_RUN) ruff check . ../../scripts
@@ -36,6 +36,22 @@ check-skills: ## Formato de los skills y tabla de skills de AGENTS.md
 
 check-private: ## Falla si algo de la capa privada quedó versionado
 	@scripts/check_private.sh
+
+check-secrets: ## gitleaks sobre lo que queda en stage (sin red; si no está instalado, avisa y sale en 0)
+	@if command -v gitleaks >/dev/null 2>&1; then \
+		gitleaks git --pre-commit --redact --staged; \
+	else \
+		echo "check-secrets: gitleaks no está instalado, se saltea (ver docs/setup-local.md)" >&2; \
+	fi
+
+audit: ## pip-audit sobre las dependencias de services/core (requiere red; informativo, obligatorio solo en CI)
+	@uv export --locked --no-emit-project --directory $(CORE) -o /tmp/apexpulse-requirements-audit.txt
+	uvx "pip-audit@2.10.1" --disable-pip --no-deps -r /tmp/apexpulse-requirements-audit.txt
+
+check-workflows: ## actionlint y zizmor sobre .github/workflows (requiere red; obligatorio solo en CI)
+	@command -v actionlint >/dev/null 2>&1 || { echo "actionlint no está instalado; ver docs/setup-local.md" >&2; exit 1; }
+	actionlint -color
+	GH_TOKEN=$${GH_TOKEN:-$$(gh auth token 2>/dev/null)} uvx "zizmor@1.32.0" .
 
 mapa: ## Regenera docs/ai/mapa-codigo.md
 	@$(PYTHON) scripts/mapa.py

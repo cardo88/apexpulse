@@ -1,0 +1,51 @@
+# Postura de seguridad del repositorio con OpenSSF Scorecard (ADR 0011).
+# Informativo: no bloquea el merge. Limitaciones aceptadas en docs/seguridad.md.
+#
+# Restricciones del action (no se pueden violar sin romper publish_results):
+# nada de env ni defaults a nivel de job, sin containers ni services, runner
+# ubuntu-latest, y solo los steps de la lista permitida por el propio action.
+name: Scorecard
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch: {}
+
+permissions: read-all
+
+jobs:
+  analysis:
+    name: Scorecard
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ejecutar Scorecard
+        uses: ossf/scorecard-action@fa7117db83c52d787ae5a89f350999701505d78e # v2.5.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+
+      - name: Subir SARIF como artefacto
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: SARIF file
+          path: results.sarif
+          retention-days: 5
+
+      - name: Subir a code scanning
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        if: always()
+        with:
+          sarif_file: results.sarif

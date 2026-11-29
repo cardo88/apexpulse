@@ -47,3 +47,15 @@ Diagnóstico del motor de lecturas. Diseño en [lecturas.md](lecturas.md).
 | Muchas lecturas de `undercut_window` hacia las vueltas 12 a 15 | Primera tanda: pelotón agrupado, mismo juego, umbrales sin calibrar. Antes de la vuelta 12 la regla no emite | Esperado hasta la calibración de H2; `min_lap` en `readings.toml` retrasa las lecturas del comienzo (ver "Lecturas en las primeras vueltas" en `lecturas.md`) |
 | `make test` falla en `test_golden.py` con "la salida cambió" | Cambió un texto, un umbral, el normalizador o un fixture, y la salida de `cheap_stop` ya no coincide con `tests/golden/` | Leer el diff; si es intencional, `make golden-update`, revisar el diff completo y justificar el cambio en el commit |
 | `cheap_stop:<piloto>:46` con `vuelta_propia` 46 en una carrera de 58 vueltas | OpenF1 publica un `lap_number` de `pit` incoherente (Australia) | Dato de la fuente, no del motor; ver `fuentes-de-datos.md`. Corrección prevista en H2 |
+
+## Seguridad de la cadena de entrega
+
+Alertas de los controles de [seguridad.md](seguridad.md) (ADR 0011).
+
+| Alerta | Causa | Corrección |
+|--------|-------|------------|
+| `gitleaks` falla en CI o en el hook pre-commit | Un secreto real quedó en el commit o en lo que está en stage | Rotar el secreto de inmediato (ya puede estar expuesto si llegó a un push); limpiar el commit antes de empujarlo. Si es un falso positivo, agregar una excepción acotada por ruta en `.gitleaks.toml`, justificada |
+| PR de Dependabot con un cambio de versión mayor | `semver-major-days` (14 en uv) venció sin que otro PR lo adelantara | Revisar el changelog de la dependencia antes de aprobar; si rompe algo, no mergear y abrir un issue |
+| PR de Dependabot que no pasa `make check` | La nueva versión cambia una API que usa el código | No mergear; fijar la versión anterior en `pyproject.toml` hasta corregir el uso, o esperar un parche |
+| CodeQL marca un hallazgo en code scanning | Un patrón inseguro detectado por el análisis estático | Revisar la alerta en la pestaña Security de GitHub; corregir o descartar con motivo si es un falso positivo |
+| Scorecard baja de puntaje | Cambió algo que audita Scorecard (por ejemplo, se sacó el pinning por SHA de una acción) | Revisar el detalle en el badge o en scorecard.dev; las limitaciones ya aceptadas están en `seguridad.md` |
