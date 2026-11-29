@@ -1,5 +1,7 @@
 # ApexPulse
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cardo88/apexpulse/badge)](https://scorecard.dev/viewer/?uri=github.com/cardo88/apexpulse)
+
 Lectura de carrera de Fórmula 1 en español: convierte el timing en conclusiones con evidencia (ventana de undercut, parada barata bajo Safety Car, degradación, batallas) y genera un análisis post-carrera de una página.
 
 > Proyecto personal, no oficial y sin fines comerciales. No está afiliado a Formula 1 ni a la FIA. Ver [DISCLAIMER.md](DISCLAIMER.md).
