@@ -44,6 +44,10 @@ check-secrets: ## gitleaks sobre lo que queda en stage (sin red; si no está ins
 		echo "check-secrets: gitleaks no está instalado, se saltea (ver docs/setup-local.md)" >&2; \
 	fi
 
+audit: ## pip-audit sobre las dependencias de services/core (requiere red; informativo, obligatorio solo en CI)
+	@uv export --locked --no-emit-project --directory $(CORE) -o /tmp/apexpulse-requirements-audit.txt
+	uvx "pip-audit@2.10.1" --disable-pip --no-deps -r /tmp/apexpulse-requirements-audit.txt
+
 check-workflows: ## actionlint y zizmor sobre .github/workflows (requiere red; obligatorio solo en CI)
 	@command -v actionlint >/dev/null 2>&1 || { echo "actionlint no está instalado; ver docs/setup-local.md" >&2; exit 1; }
 	actionlint -color

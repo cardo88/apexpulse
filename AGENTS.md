@@ -33,6 +33,7 @@ Todo se ejecuta por make. La columna "Desde" indica cuándo existe cada target.
 | make check-docs / check-skills     | Docs y skills al día con el cambio             | Disponible |
 | make check-workflows                | actionlint y zizmor sobre .github/workflows (obligatorio en CI) | Disponible |
 | make check-secrets                  | gitleaks sobre lo que queda en stage (entra en make check)     | Disponible |
+| make audit                          | pip-audit sobre services/core (informativo, obligatorio en CI) | Disponible |
 | make check-private                 | Falla si algo privado quedó versionado         | Disponible |
 | make mapa                          | Regenera docs/ai/mapa-codigo.md                | Disponible |
 | make escanear YEAR=<año>           | Escaneo liviano de las carreras de OpenF1 de un año | Disponible |
